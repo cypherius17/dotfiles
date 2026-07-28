@@ -68,7 +68,7 @@
 ;; on this setup, niri's spawn-at-startup execs `emacs --daemon`
 ;; directly, bypassing .zshrc entirely.
 (use-package exec-path-from-shell
-  :if (memq window-system '(mac ns x pgtk))
+  :if (or (daemonp) (memq window-system '(mac ns x pgtk)))
   :config
   (setq exec-path-from-shell-arguments '("-l" "-i")) ; -i so .zshrc's PATH is picked up too
   (exec-path-from-shell-initialize))
@@ -112,7 +112,11 @@
 ;; ── Orderless ────────────────────────────────────────────
 (use-package orderless
   :config
-  (setq completion-styles '(orderless basic)))
+  (setq completion-styles '(orderless basic))
+  (setq orderless-matching-styles
+        '(orderless-literal
+          orderless-regexp
+          orderless-flex)))
 
 ;; ── Consult ──────────────────────────────────────────────
 (use-package consult
