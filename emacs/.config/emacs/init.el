@@ -134,6 +134,14 @@
   :hook (go-ts-mode . eglot-ensure)
   :config
   (setq go-ts-mode-indent-offset 4))
+;; ── Python (tree-sitter + eglot) ─────────────────────────
+(add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode))
+
+(use-package python
+  :ensure nil
+  :hook (python-ts-mode . eglot-ensure)
+  :config
+  (setq python-indent-offset 4))
 
 (setq-default eglot-workspace-configuration
   '((:gopls . ((staticcheck . t) (usePlaceholders . t)))))
@@ -151,7 +159,9 @@
   (global-corfu-mode)
   :custom
   (corfu-cycle t)
-  (corfu-auto nil))   ; manual trigger by default — summon with M-TAB / C-M-i
+  (corfu-auto t)
+  (corfu-auto-delay 0.2)
+  (corfu-auto-prefix 2))   ; manual trigger by default — summon with M-TAB / C-M-i
 
 (defun my/toggle-corfu-auto ()
   "Flip Corfu's automatic popup on/off without restarting Emacs."

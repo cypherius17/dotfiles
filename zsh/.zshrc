@@ -79,3 +79,6 @@ fi
 # ── Starship prompt ──────────────────────────────────────
 eval "$(starship init zsh)"
 export PATH="$HOME/.npm-global/bin:$HOME/go/bin:$PATH"
+
+# Created by `pipx` on 2026-08-06 14:17:44
+export PATH="$PATH:$HOME/.local/bin"
