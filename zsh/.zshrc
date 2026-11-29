@@ -1,13 +1,13 @@
-# ── History ─────────────────────────────────────────────
+# ── History ──────────────────────────────────────────────
 HISTFILE=~/.zsh_history
-HISTSIZE=10000
-SAVEHIST=10000
-setopt HIST_IGNORE_DUPS
-setopt HIST_IGNORE_SPACE
-setopt SHARE_HISTORY
-setopt AUTO_CD
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
+setopt SHARE_HISTORY EXTENDED_HISTORY
+setopt AUTO_CD INTERACTIVE_COMMENTS
 
 # ── Completion ───────────────────────────────────────────
+# zsh-completions (pacman) installs into /usr/share/zsh/site-functions, already on fpath
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
@@ -15,34 +15,29 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 # ── Vi mode ──────────────────────────────────────────────
 bindkey -v
 KEYTIMEOUT=1
-
-# Restore useful keys that vi mode breaks
-bindkey '^R' history-incremental-search-backward
 bindkey '^A' beginning-of-line
 bindkey '^E' end-of-line
 bindkey '^?' backward-delete-char
 
-# Show vi mode indicator in prompt
 function zle-keymap-select {
   if [[ ${KEYMAP} == vicmd ]]; then
-    echo -ne '\e[2 q'  # block cursor = normal mode
+    echo -ne '\e[2 q'   # block cursor = normal mode
   else
-    echo -ne '\e[6 q'  # bar cursor = insert mode
+    echo -ne '\e[6 q'   # bar cursor = insert mode
   fi
 }
 zle -N zle-keymap-select
 
 # ── Aliases ──────────────────────────────────────────────
-# BSD ls (macOS) doesn't understand the GNU --color=auto long option,
-# so it needs its own flag (-G) instead.
-if [[ "$OSTYPE" == darwin* ]]; then
-  alias ls='ls -G'
-  alias ll='ls -lahG'
-  alias la='ls -AG'
+if command -v eza &>/dev/null; then
+  alias ls='eza --group-directories-first'
+  alias ll='eza -lah --group-directories-first --git'
+  alias la='eza -a --group-directories-first'
+  alias lt='eza --tree --level=2'
+elif [[ "$OSTYPE" == darwin* ]]; then
+  alias ls='ls -G'; alias ll='ls -lahG'; alias la='ls -AG'
 else
-  alias ls='ls --color=auto'
-  alias ll='ls -lah --color=auto'
-  alias la='ls -A --color=auto'
+  alias ls='ls --color=auto'; alias ll='ls -lah --color=auto'; alias la='ls -A --color=auto'
 fi
 alias grep='grep --color=auto'
 alias c='clear'
@@ -53,32 +48,41 @@ alias ga='git add'
 alias gc='git commit'
 alias gp='git push'
 alias gl='git log --oneline --graph --decorate'
+alias lg='lazygit'
+
 # ── Emacs client ─────────────────────────────────────────
-alias e='emacsclient -c --no-wait --alternate-editor="emacs"'
-alias et='emacsclient -nw --alternate-editor="emacs"'
+alias e='emacsclient -c --no-wait --alternate-editor=""'
+alias et='emacsclient -t --alternate-editor=""'
 
 # ── Secrets (not in git) ─────────────────────────────────
 [[ -f ~/.secrets ]] && source ~/.secrets
 
-# ── Plugins ──────────────────────────────────────────────
-source ~/.local/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-source ~/.local/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-# Autosuggestion settings
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#928374'
-ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-
-# Accept suggestion with right arrow (default) or Ctrl+F
-bindkey '^F' autosuggest-accept
-
-# Auto-attach to tmux
-if command -v tmux &>/dev/null && [ -z "$TMUX" ] && [ -z "$EMACS" ]; then
-    tmux attach -t main 2>/dev/null || tmux new -s main
+# ── Tools ────────────────────────────────────────────────
+command -v mise   &>/dev/null && eval "$(mise activate zsh)"
+command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
+if command -v fzf &>/dev/null; then
+  source <(fzf --zsh)   # Ctrl+R history, Ctrl+T files, Alt+C cd
+  export FZF_DEFAULT_OPTS="--height 40% --layout reverse --border \
+    --color=bg+:#3c3836,bg:#282828,spinner:#fb4934,hl:#928374,fg:#ebdbb2,header:#928374 \
+    --color=info:#8ec07c,pointer:#fb4934,marker:#fb4934,fg+:#ebdbb2,prompt:#fb4934,hl+:#fb4934"
 fi
 
-# ── Starship prompt ──────────────────────────────────────
-eval "$(starship init zsh)"
-export PATH="$HOME/.npm-global/bin:$HOME/go/bin:$PATH"
+# ── Plugins (pacman on Linux, Homebrew on macOS) ─────────
+for p in \
+  /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+  [[ -f $p ]] && source $p && break
+done
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#928374'
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+bindkey '^F' autosuggest-accept
 
-# Created by `pipx` on 2026-08-06 14:17:44
-export PATH="$PATH:$HOME/.local/bin"
+# ── Prompt ───────────────────────────────────────────────
+command -v starship &>/dev/null && eval "$(starship init zsh)"
+
+# ── Syntax highlighting: must be sourced last ────────────
+for p in \
+  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  [[ -f $p ]] && source $p && break
+done
