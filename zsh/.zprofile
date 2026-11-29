@@ -1,4 +1,2 @@
-# Empty — greetd handles Niri startup
-
-# Created by `pipx` on 2026-08-06 14:17:44
-export PATH="$PATH:$HOME/.local/bin"
+# macOS: Homebrew (in .zprofile because macOS's path_helper reorders PATH for login shells)
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
