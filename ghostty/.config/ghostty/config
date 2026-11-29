@@ -13,6 +13,12 @@ window-padding-y = 8
 # Cursor
 cursor-style = bar
 cursor-style-blink = false
+mouse-hide-while-typing = true
 
-# Shell integration
+# Shell integration: install Ghostty's terminfo on SSH hosts and fall back to
+# xterm-256color, so servers (and pepper over SSH) get working colors and keys
 shell-integration = zsh
+shell-integration-features = ssh-terminfo,ssh-env
+
+# macOS only: Option acts as Alt (ignored on Linux)
+macos-option-as-alt = true
