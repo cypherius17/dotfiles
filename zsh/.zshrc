@@ -1,3 +1,13 @@
+# ── tmux: auto-attach in Ghostty and over SSH ────────────
+if command -v tmux &>/dev/null && [[ -z $TMUX && -z $INSIDE_EMACS ]] \
+   && [[ $TERM_PROGRAM == ghostty || -n $SSH_CONNECTION ]]; then
+  if [[ -n $(tmux list-clients -t main 2>/dev/null) ]]; then
+    tmux new-session            # main is already open elsewhere: start a fresh session
+  else
+    tmux new-session -A -s main # attach to main, or create it
+  fi
+fi
+
 # ── History ──────────────────────────────────────────────
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
@@ -86,3 +96,6 @@ for p in \
   /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
   [[ -f $p ]] && source $p && break
 done
+
+# t <name>: attach to a tmux session, or create it (default: main)
+t() { tmux new-session -A -s "${1:-main}"; }
